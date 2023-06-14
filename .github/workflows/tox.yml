@@ -4,29 +4,24 @@ on:
   - pull_request
 
 jobs:
-  build_ubuntu20:
-    runs-on: ubuntu-20.04
-    strategy:
-      matrix:
-        python-version: ['2.7', '3.4', '3.5', 'pypy2.7']
+  build_py27:
+    runs-on: ubuntu-latest
+    container:
+      image: python:2.7.18-stretch
     steps:
       - uses: actions/checkout@v3
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install tox tox-gh-actions
       - name: Test with tox
-        run: tox
+        run: tox -e py2p7
 
   build_ubuntu_latest:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.6', 'pypy3.6']
+        python-version: ['3.7', 'pypy3.7']
     steps:
     - uses: actions/checkout@v3
     - name: Set up Python ${{ matrix.python-version }}
