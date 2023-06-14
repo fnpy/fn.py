@@ -1,7 +1,14 @@
 name: Tox
 
 on:
-  - pull_request
+  pull_request:
+    paths:
+      - fn/**.py
+      - tests/**.py
+      - .github/workflows/tox.yml
+      - setup.py
+      - test.py
+      - tox.ini
 
 jobs:
   build_py27:
