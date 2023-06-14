@@ -2,7 +2,7 @@ name: Publish to test.pypi.org
 on:
   release:
     types:
-      - prereleased
+      - created
 jobs:
   test_pypi:
     runs-on: ubuntu-latest
