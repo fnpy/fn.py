@@ -1,6 +1,4 @@
-from fn import Stream
-from fn.iters import takewhile
-from fn.uniform import reduce
+from fn.uniform import range, reduce
 
 
 class Vector(object):
@@ -43,16 +41,6 @@ class Vector(object):
 
         def __str__(self):
             return str(self.array)
-
-        def __iter__(self):
-            s = reduce(
-                lambda acc, el: acc << (
-                    el if isinstance(el, self.__class__) else [el]
-                ),
-                takewhile(lambda el: el is not None, self.array),
-                Stream()
-            )
-            return iter(s)
 
     def __init__(self, length=0, shift=None, root=None, tail=None):
         self.length = length
@@ -191,15 +179,29 @@ class Vector(object):
             return r
 
     def subvec(self, start, end=None):
-        """Returns a new vector of the items in vector from start to end"""
-        pass
+        """Return a new vector from start (inclusive) to end (exclusive)."""
+        if end is None:
+            end = self.length
+        if not 0 <= start <= end <= self.length:
+            raise IndexError()
+        return reduce(lambda v, item: v.cons(item),
+                      self._iter_range(start, end), self.__class__())
+
+    def _iter_range(self, start, end):
+        # Each leaf has up to 32 values. None is a valid item, not a sentinel.
+        while start < end:
+            leaf = self._find_container(start)
+            offset = start & 0x01f
+            count = min(32 - offset, end - start)
+            for idx in range(offset, offset + count):
+                yield leaf[idx]
+            start += count
 
     def __len__(self):
         return self.length
 
     def __iter__(self):
-        s = Stream() << self.root << self.tail
-        return iter(s)
+        return self._iter_range(0, self.length)
 
     def __getitem__(self, pos):
         return self.get(pos)

@@ -54,6 +54,24 @@ class VectorTestCase(unittest.TestCase):
             v[0] = 10
         self.assertRaises(NotImplementedError, f)
 
-    # FIXME: Write this test.
+    def test_iteration_including_none(self):
+        v = Vector()
+        values = []
+        for i in range(1060):
+            if i in (0, 1, 31, 32, 33, 64, 1056, 1057):
+                self.assertEqual(values, list(v))
+            value = None if i in (0, 31, 34, 1055) else i
+            values.append(value)
+            v = v.cons(value)
+        self.assertEqual(values, list(v))
+
     def test_subvector_operation(self):
-        pass
+        v = reduce(lambda acc, el: acc.cons(el), range(1100), Vector())
+        for start, end in [(0, 0), (31, 67), (1023, 1057), (1098, None)]:
+            part = v.subvec(start, end)
+            self.assertIsInstance(part, Vector)
+            self.assertEqual(list(range(1100))[start:end], list(part))
+        self.assertEqual(31, v.subvec(31, 67).get(0))
+        self.assertEqual(1100, len(v))
+        for start, end in [(-1, 1), (4, 3), (1, 1101)]:
+            self.assertRaises(IndexError, v.subvec, start, end)
