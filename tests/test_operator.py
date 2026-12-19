@@ -60,6 +60,12 @@ class OperatorTestCase(unittest.TestCase):
             op.foldr(op.call, 0)([lambda s: s**2, lambda k: k+10])
         )
 
+    def test_foldr_iterators(self):
+        subtract = op.foldr(operator.sub, 10)
+        self.assertEqual(-8, subtract(i for i in (1, 2, 3)))
+        self.assertEqual(10, subtract(iter(())))
+        self.assertEqual(2, op.foldr(operator.sub)(iter([1, 2, 3])))
+
     def test_unfold_infinite(self):
         doubler = op.unfold(lambda x: (x*2, x*2))
         self.assertEqual(20, next(doubler(10)))

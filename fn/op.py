@@ -68,9 +68,9 @@ def foldl(f, init=None):
 
 
 def foldr(f, init=None):
-    """Return function to fold iterator to scala value using
-    passed function as reducer in reverse order (consume values
-    from iterator from right-to-left).
+    """Return a function that folds a finite iterable from right to left.
+
+    Inputs without reverse iteration support are buffered before folding.
 
     Usage:
         >>> print foldr(call, 10)([lambda s: s**2, lambda k: k+10])
@@ -78,7 +78,11 @@ def foldr(f, init=None):
     """
 
     def fold(it):
-        args = [flip(f), reversed(it)]
+        try:
+            items = reversed(it)
+        except TypeError:
+            items = reversed(list(it))
+        args = [flip(f), items]
         if init is not None:
             args.append(init)
         return reduce(*args)
